@@ -1,0 +1,13 @@
+flowchart LR
+  user["Users / Operators"] --> edge["Nginx Edge Proxy"]
+  edge --> ui["React Frontend"]
+  edge --> api["Spring Boot API"]
+  api --> db[("PostgreSQL")]
+  api --> redis[("Redis")]
+  api --> ai["Python AI Service"]
+  api --> ws["STOMP Topics"]
+  prometheus["Prometheus"] --> api
+  grafana["Grafana"] --> prometheus
+  promtail["Promtail"] --> loki["Loki"]
+  grafana --> loki
+  edge --> promtail

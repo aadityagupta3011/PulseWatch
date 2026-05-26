@@ -1,0 +1,95 @@
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+  servlet:
+    context-path: /api
+  forward-headers-strategy: framework
+
+spring:
+  application:
+    name: pulsewatch-api
+  lifecycle:
+    timeout-per-shutdown-phase: ${SHUTDOWN_TIMEOUT:30s}
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/pulsewatch}
+    username: ${DB_USERNAME:pulsewatch}
+    password: ${DB_PASSWORD:pulsewatch}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when_authorized
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+      environment: ${APP_ENV:local}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+      percentiles:
+        http.server.requests: 0.5,0.95,0.99
+  health:
+    db:
+      enabled: true
+    redis:
+      enabled: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+
+pulsewatch:
+  security:
+    jwt-secret: ${JWT_SECRET:pulsewatch-local-development-signing-secret-64-characters-minimum}
+    access-token-expiration-minutes: ${JWT_ACCESS_TOKEN_EXPIRATION_MINUTES:15}
+    refresh-token-expiration-days: ${JWT_REFRESH_TOKEN_EXPIRATION_DAYS:7}
+    refresh-cookie-secure: ${JWT_REFRESH_COOKIE_SECURE:false}
+  monitoring:
+    scheduler-enabled: ${MONITORING_SCHEDULER_ENABLED:true}
+    interval-ms: ${MONITORING_INTERVAL_MS:60000}
+    timeout-ms: ${MONITORING_TIMEOUT_MS:5000}
+    slow-threshold-ms: ${SLOW_THRESHOLD_MS:1000}
+  rate-limit:
+    enabled: ${RATE_LIMIT_ENABLED:true}
+    ip-capacity: ${RATE_LIMIT_IP_CAPACITY:120}
+    ip-refill-per-minute: ${RATE_LIMIT_IP_REFILL_PER_MINUTE:120}
+    user-capacity: ${RATE_LIMIT_USER_CAPACITY:300}
+    user-refill-per-minute: ${RATE_LIMIT_USER_REFILL_PER_MINUTE:300}
+  ai:
+    provider: ${AI_PROVIDER:python}
+    service-url: ${AI_SERVICE_URL:http://localhost:8090}
+    job-batch-size: ${AI_JOB_BATCH_SIZE:10}
+    job-interval-ms: ${AI_JOB_INTERVAL_MS:30000}
+    api-key: ${AI_API_KEY:}
+
+logging:
+  pattern:
+    level: "%5p [trace=%X{correlationId:-}, user=%X{user:-anonymous}]"
+  level:
+    root: INFO
+    com.pulsewatch: DEBUG

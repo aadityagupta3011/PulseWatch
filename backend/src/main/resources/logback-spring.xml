@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <springProperty scope="context" name="appName" source="spring.application.name" defaultValue="pulsewatch-api"/>
+    <springProperty scope="context" name="appEnv" source="APP_ENV" defaultValue="local"/>
+    <springProperty scope="context" name="rootLogLevel" source="LOG_LEVEL_ROOT" defaultValue="INFO"/>
+    <springProperty scope="context" name="appLogLevel" source="LOG_LEVEL_APP" defaultValue="INFO"/>
+
+    <appender name="JSON_CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="net.logstash.logback.encoder.LoggingEventCompositeJsonEncoder">
+            <providers>
+                <timestamp/>
+                <logLevel/>
+                <loggerName/>
+                <threadName/>
+                <message/>
+                <mdc/>
+                <arguments/>
+                <stackTrace/>
+                <pattern>
+                    <pattern>{"service":"${appName}","environment":"${appEnv}"}</pattern>
+                </pattern>
+            </providers>
+        </encoder>
+    </appender>
+
+    <logger name="com.pulsewatch" level="${appLogLevel}"/>
+
+    <root level="${rootLogLevel}">
+        <appender-ref ref="JSON_CONSOLE"/>
+    </root>
+</configuration>

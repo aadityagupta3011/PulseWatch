@@ -1,0 +1,15 @@
+.idea/
+.vscode/
+target/
+*.log
+.env
+*.env.local
+backend/.mvn/wrapper/maven-wrapper.jar
+frontend/node_modules/
+frontend/dist/
+postgres_data/
+redis_data/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
